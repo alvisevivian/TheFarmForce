@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm Force - Smart Agricultural Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        .modal {
+            background: rgba(0,0,0,0.5);
+            display: none;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .plan-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .plan-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        body {
+            padding-top: 80px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Sticky Navigation Bar -->
+    <nav class="fixed w-full sticky-nav">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-leaf text-green-500 text-3xl"></i>
+                <h1 class="text-2xl font-bold text-gray-800">Farm Force Dashboard</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+            
+                <button id="loginBtn" class="text-blue-600 hover:text-blue-800 mr-4">
+                    <i class="fas fa-user mr-2"></i>Login
+                </button>
+                <button id="logoutBtn" class="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 transition-all shadow-md hidden">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 items-center justify-center modal">
+        <div class="bg-white p-10 rounded-2xl shadow-2xl w-96 relative">
+            <button id="closeLoginModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-8">
+                <i class="fas fa-leaf text-green-500 text-5xl mb-4"></i>
+                <h2 class="text-3xl font-bold text-green-600">Farm Force</h2>
+                <p class="text-gray-500 mt-2">Smart Agricultural Management</p>
+            </div>
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 mb-2">Username</label>
+                    <input 
+                        type="text" 
+                        id="username"
+                        placeholder="Enter your username" 
+                        class="w-full p-3 border-2 border-green-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:outline-none"
+                        required
+                    >
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-2">Password</label>
+                    <input 
+                        type="password" 
+                        id="password"
+                        placeholder="Enter your password" 
+                        class="w-full p-3 border-2 border-green-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:outline-none"
+                        required
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    class="w-full bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition-all shadow-md"
+                >
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI Insights Subscription Modal -->
+    <div id="aiSubscriptionModal" class="fixed inset-0 z-50 items-center justify-center modal">
+        <div class="bg-white p-10 rounded-2xl shadow-2xl w-[900px] relative">
+            <button id="closeAIModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-8">
+                <i class="fas fa-robot text-blue-500 text-5xl mb-4"></i>
+                <h2 class="text-3xl font-bold text-blue-600">AI Insights Subscription</h2>
+                <p class="text-gray-500 mt-2">Unlock Advanced Agricultural Intelligence</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Starter Plan -->
+                <div class="bg-white border-2 border-green-200 rounded-xl p-6 text-center plan-card">
+                    <h3 class="text-2xl font-bold text-green-600 mb-4">Starter Plan</h3>
+                    <div class="text-4xl font-bold text-green-700 mb-4">$49<span class="text-base">/month</span></div>
+                    <ul class="space-y-3 mb-6 text-gray-600">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>Basic Crop Yield Predictions
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>Weekly Weather Insights
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>Basic Crop Health Monitoring
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-times text-red-500 mr-2"></i>Advanced Equipment Analytics
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-times text-red-500 mr-2"></i>AI-Powered Pest Detection
+                        </li>
+                    </ul>
+                    <button class="w-full bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition-all">
+                        Choose Starter Plan
+                    </button>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="bg-white border-2 border-blue-200 rounded-xl p-6 text-center plan-card">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white px-4 py-1 rounded-full text-sm">
+                        Most Popular
+                    </div>
+                    <h3 class="text-2xl font-bold text-blue-600 mb-4">Pro Plan</h3>
+                    <div class="text-4xl font-bold text-blue-700 mb-4">$99<span class="text-base">/month</span></div>
+                    <ul class="space-y-3 mb-6 text-gray-600">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>Advanced Crop Yield Predictions
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>Daily Precise Weather Forecasting
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>Real-time Crop Health Monitoring
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>Advanced Equipment Analytics
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2"></i>AI-Powered Pest Detection
+                        </li>
+                    </ul>
+                    <button class="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition-all">
+                        Choose Pro Plan
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <p class="text-gray-600">Need a custom solution? <a href="#" class="text-blue-600 hover:underline">Contact Sales</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+        <!-- Farm Overview Section -->
+        <section id="overview" class="grid md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Field Statistics</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Total Acreage</span>
+                        <span class="font-bold text-green-600">250 acres</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Crops Planted</span>
+                        <span class="font-bold text-blue-600">5 types</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Last Harvest</span>
+                        <span class="font-bold text-purple-600">May 2024</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Crop Health</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Corn</span>
+                        <span class="font-bold text-green-600">Excellent</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Wheat</span>
+                        <span class="font-bold text-yellow-600">Good</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Soybeans</span>
+                        <span class="font-bold text-blue-600">Average</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Upcoming Tasks</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Fertilization</span>
+                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Next Week</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Irrigation</span>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">In 2 Weeks</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Harvest Prep</span>
+                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">In 3 Weeks</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section id="insights" class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Nutrient Levels</h3>
+                <div class="chart-container">
+                    <canvas id="nutrientChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Soil Moisture Levels</h3>
+                <div class="chart-container">
+                    <canvas id="moistureChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Insights Section -->
+        <section id="tasks" class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Soil Health Parameters</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">pH Level</span>
+                        <span class="font-bold text-green-600">6.5</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Conductivity</span>
+                        <span class="font-bold text-blue-600">0.8 mS/cm</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Organic Matter</span>
+                        <span class="font-bold text-purple-600">4.2%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4 text-gray-700">Equipment Status</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Tractor #1</span>
+                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">Operational</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Irrigation System</span>
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">Ready</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Harvester</span>
+                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">Maintenance</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Insights Subscription Section -->
+        <section class="bg-white rounded-xl shadow-md p-6 mt-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-2xl font-semibold text-blue-600">Unlock AI-Powered Farming Insights</h3>
+                    <p class="text-gray-600 mt-2">Get advanced agricultural intelligence and predictive analytics</p>
+                </div>
+                <button id="openAISubscription" class="bg-blue-500 text-white px-6 py-3 rounded-full hover:bg-blue-600 transition-all">
+                    Learn More & Subscribe
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Login Modal Functionality
+        const loginBtn = document.getElementById('loginBtn');
+        const loginModal = document.getElementById('loginModal');
+        const closeLoginModal = document.getElementById('closeLoginModal');
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        loginBtn.addEventListener('click', () => {
+            loginModal.classList.add('show');
+        });
+
+        closeLoginModal.addEventListener('click', () => {
+            loginModal.classList.remove('show');
+        });
+
+        // AI Subscription Modal Functionality
+        const openAISubscription = document.getElementById('openAISubscription');
+        const aiSubscriptionModal = document.getElementById('aiSubscriptionModal');
+        const closeAIModal = document.getElementById('closeAIModal');
+
+        openAISubscription.addEventListener('click', () => {
+            aiSubscriptionModal.classList.add('show');
+        });
+
+        closeAIModal.addEventListener('click', () => {
+            aiSubscriptionModal.classList.remove('show');
+        });
+
+        // Login Form Submission
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Simulated login (replace with actual authentication)
+            if (username === 'farmuser' && password === 'farmforce2024') {
+                loginModal.classList.remove('show');
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                alert('Login Successful!');
+            } else {
+                alert('Invalid credentials. Use farmuser/farmforce2024');
+            }
+        });
+
+        // Logout Functionality
+        logoutBtn.addEventListener('click', () => {
+            loginBtn.classList.remove('hidden');
+            logoutBtn.classList.add('hidden');
+            alert('Logged out successfully');
+        });
+
+        // Nutrient Levels Chart
+        const nutrientCtx = document.getElementById('nutrientChart').getContext('2d');
+        new Chart(nutrientCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Nitrogen', 'Phosphorus', 'Potassium'],
+                datasets: [{
+                    label: 'Nutrient Levels (ppm)',
+                    data: [45, 22, 38],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.6)',
+                        'rgba(54, 162, 235, 0.6)',
+                        'rgba(255, 99, 132, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Soil Moisture Levels Chart
+        const moistureCtx = document.getElementById('moistureChart').getContext('2d');
+        new Chart(moistureCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Soil Moisture (%)',
+                    data: [35, 40, 45, 38, 42, 47],
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

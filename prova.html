@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Trattore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .glass-card {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .dark .glass-card {
+            background-color: rgba(31, 41, 55, 0.7);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .page-selector {
+            position: relative;
+            display: flex;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 4px;
+            transition: all 0.3s ease;
+        }
+        .page-selector input {
+            display: none;
+        }
+        .page-selector label {
+            padding: 8px 16px;
+            cursor: pointer;
+            z-index: 10;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .page-selector .selector {
+            position: absolute;
+            height: calc(100% - 8px);
+            width: calc(25% - 4px);
+            background-color: white;
+            border-radius: 26px;
+            top: 4px;
+            left: 4px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .dark .page-selector .selector {
+            background-color: rgb(55, 65, 81);
+        }
+        #home:checked ~ .selector { transform: translateX(0); }
+        #data:checked ~ .selector { transform: translateX(100%); }
+        #ai:checked ~ .selector { transform: translateX(200%); }
+        #settings:checked ~ .selector { transform: translateX(300%); }
+
+        #home:checked ~ label[for="home"],
+        #data:checked ~ label[for="data"],
+        #ai:checked ~ label[for="ai"],
+        #settings:checked ~ label[for="settings"] {
+            color: rgb(22, 163, 74);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800 text-gray-900 dark:text-white min-h-screen">
+    <div id="app">
+        <!-- Navigation Bar -->
+        <nav class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md shadow-md">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center">
+                    <i class="fas fa-tractor text-2xl text-green-600 mr-3"></i>
+                    <h1 class="text-xl font-bold text-green-600">Tractor Hub</h1>
+                </div>
+                
+                <!-- Page Selector -->
+                <div class="page-selector">
+                    <input type="radio" id="home" name="page" checked>
+                    <input type="radio" id="data" name="page">
+                    <input type="radio" id="ai" name="page">
+                    <input type="radio" id="settings" name="page">
+                    
+                    <div class="selector"></div>
+                    
+                    <label for="home" class="flex items-center">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </label>
+                    <label for="data" class="flex items-center">
+                        <i class="fas fa-chart-line mr-2"></i>Dati
+                    </label>
+                    <label for="ai" class="flex items-center">
+                        <i class="fas fa-brain mr-2"></i>AI
+                    </label>
+                    <label for="settings" class="flex items-center">
+                        <i class="fas fa-cogs mr-2"></i>Impostazioni
+                    </label>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <img src="/api/placeholder/40/40" alt="Profilo" class="w-10 h-10 rounded-full cursor-pointer" id="profile-btn">
+                        <div id="profile-popup" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-gray-700 border rounded-lg shadow-lg p-4">
+                            <div class="flex items-center mb-4">
+                                <img src="/api/placeholder/50/50" alt="Profilo" class="w-12 h-12 rounded-full mr-4">
+                                <div>
+                                    <p class="font-semibold">Mario Rossi</p>
+                                    <p class="text-sm text-gray-500">mario.rossi@example.com</p>
+                                </div>
+                            </div>
+                            <hr class="my-2 border-gray-200 dark:border-gray-600">
+                            <button class="w-full text-left p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded">
+                                <i class="fas fa-cog mr-2"></i>Impostazioni Account
+                            </button>
+                            <button class="w-full text-left p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Esci
+                            </button>
+                        </div>
+                    </div>
+                    <button id="theme-toggle" class="text-gray-600 dark:text-gray-300">
+                        <i class="fas fa-adjust"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div id="content-home" class="container mx-auto px-4 pt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Stato Trattore -->
+            <div class="glass-card rounded-xl p-6 transform transition hover:scale-105">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Stato Trattore</h2>
+                    <i class="fas fa-tractor text-green-600 text-2xl"></i>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div>
+                            <p class="font-bold text-lg">Acceso</p>
+                            <p class="text-sm text-gray-500">Ultimo rilevamento: 2 min fa</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-green-600">78%</p>
+                        <p class="text-sm text-gray-500">Batteria</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Altre card per la home -->
+        </div>
+
+        <!-- Content per Dati (nascosto di default) -->
+        <div id="content-data" class="container mx-auto px-4 pt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+            <!-- Grafici e dettagli dei dati -->
+            <div class="glass-card rounded-xl p-6">
+                <h2 class="text-xl font-semibold mb-4">Analisi Dati Dettagliata</h2>
+                <canvas id="detailedChart" class="w-full h-64"></canvas>
+            </div>
+        </div>
+
+        <!-- Content per AI -->
+        <div id="content-ai" class="container mx-auto px-4 pt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+            <div class="glass-card rounded-xl p-6">
+                <h2 class="text-xl font-semibold mb-4">Analisi IA</h2>
+                <p>Suggerimenti e insights basati su IA</p>
+            </div>
+        </div>
+
+        <!-- Content per Impostazioni -->
+        <div id="content-settings" class="container mx-auto px-4 pt-24 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+            <div class="glass-card rounded-xl p-6">
+                <h2 class="text-xl font-semibold mb-4">Impostazioni Account</h2>
+                <p>Gestione profilo e preferenze</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gestione pagine
+        const pages = ['home', 'data', 'ai', 'settings'];
+        pages.forEach(page => {
+            document.getElementById(page).addEventListener('change', () => {
+                // Nascondi tutti i contenuti
+                pages.forEach(p => {
+                    document.getElementById(`content-${p}`).classList.add('hidden');
+                });
+                // Mostra il contenuto della pagina selezionata
+                document.getElementById(`content-${page}`).classList.remove('hidden');
+            });
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+        });
+
+        // Profile Popup
+        const profileBtn = document.getElementById('profile-btn');
+        const profilePopup = document.getElementById('profile-popup');
+
+        profileBtn.addEventListener('click', () => {
+            profilePopup.classList.toggle('hidden');
+        });
+
+        // Chart per pagina dati
+        const ctx = document.getElementById('detailedChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu'],
+                datasets: [{
+                    label: 'Prestazioni Trattore',
+                    data: [65, 59, 80, 81, 56, 55],
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
